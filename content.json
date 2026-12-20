@@ -3,11 +3,22 @@
     "title": "Bienvenue",
     "intro": "Touche pour entrer",
     "accent": "#7c5cff",
-    "speed": 35
+    "speed": 35,
+    "dbUrl": "",
+    "apiKey": ""
   },
   "messages": [
-    { "id": 1, "text": "Bienvenue sur mon site !" },
-    { "id": 2, "text": "Tout se gère depuis le panneau admin : musique, images, vidéos et messages." }
+    {
+      "id": 1,
+      "text": "Bienvenue sur mon site !"
+    }
   ],
-  "media": []
+  "media": [
+    {
+      "id": "media/1797791666817-a5k4-Own_The_Dark__1_.m4a",
+      "type": "audio",
+      "name": "Own The Dark (1)",
+      "path": "media/1797791666817-a5k4-Own_The_Dark__1_.m4a"
+    }
+  ]
 }
