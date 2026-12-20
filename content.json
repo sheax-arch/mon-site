@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "title": "Bienvenue",
+    "intro": "Touche pour entrer",
+    "accent": "#7c5cff",
+    "speed": 35
+  },
+  "messages": [
+    { "id": 1, "text": "Bienvenue sur mon site !" },
+    { "id": 2, "text": "Tout se gère depuis le panneau admin : musique, images, vidéos et messages." }
+  ],
+  "media": []
+}

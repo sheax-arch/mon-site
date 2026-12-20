@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bienvenue</title>
+<style>
+:root{--accent:#7c5cff;--bg:#000;--fg:#eee;--panel:#0d0d12;--line:#23232d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+
+/* ---------- Écran d'entrée (tout noir) ---------- */
+#intro{position:fixed;inset:0;background:#000;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:opacity 1s}
+#intro.hide{opacity:0;pointer-events:none}
+#intro .t{font-size:clamp(14px,2.4vw,18px);letter-spacing:.35em;text-transform:uppercase;color:#666;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* ---------- Site ---------- */
+#site{min-height:100%;padding:24px 16px 120px;max-width:1000px;margin:0 auto;opacity:0;transition:opacity 1.2s}
+#site.show{opacity:1}
+h1{font-size:clamp(24px,5vw,42px);text-align:center;margin:40px 0 24px;color:var(--accent);text-shadow:0 0 24px color-mix(in srgb,var(--accent) 60%,transparent)}
+
+/* boîte de dialogue façon jeu */
+#dialog{border:3px solid var(--accent);background:#08080c;border-radius:6px;padding:20px 22px 30px;margin:20px auto;max-width:760px;position:relative;cursor:pointer;box-shadow:0 0 30px color-mix(in srgb,var(--accent) 35%,transparent);min-height:110px}
+#dialog .txt{font-family:"Courier New",monospace;font-size:clamp(16px,2.6vw,21px);line-height:1.6;white-space:pre-wrap;min-height:3.2em}
+#dialog .cnt{position:absolute;right:12px;bottom:6px;font-size:12px;color:#777;font-family:monospace}
+#dialog .arrow{position:absolute;right:14px;bottom:20px;color:var(--accent);animation:blink 1s steps(2) infinite;font-size:14px}
+@keyframes blink{50%{opacity:0}}
+.nav{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.nav button{background:transparent;color:#888;border:1px solid var(--line);border-radius:6px;padding:4px 14px}
+.nav button:hover{color:#fff;border-color:var(--accent)}
+
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:36px}
+#gallery img,#gallery video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block;max-height:340px;object-fit:cover}
+#gallery img{cursor:zoom-in;transition:transform .2s}
+#gallery img:hover{transform:scale(1.02)}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:60;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#lightbox.on{display:flex}
+#lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+
+/* lecteur musique */
+#player{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#0b0b10ee;border:1px solid var(--line);border-radius:40px;padding:8px 14px;display:none;align-items:center;gap:10px;z-index:30;backdrop-filter:blur(8px);max-width:94vw}
+#player.on{display:flex}
+#player button{background:none;border:none;color:#fff;font-size:18px;width:34px;height:34px;border-radius:50%}
+#player button:hover{background:#ffffff18}
+#player #pp{background:var(--accent)}
+#player .name{font-size:13px;color:#bbb;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player input[type=range]{width:80px;accent-color:var(--accent)}
+
+/* point secret admin */
+#adminDot{position:fixed;right:8px;bottom:8px;width:14px;height:14px;border-radius:50%;background:#fff;opacity:.06;z-index:70;cursor:pointer}
+#adminDot:hover{opacity:.4}
+
+/* ---------- Panneau admin ---------- */
+#admin{position:fixed;inset:0;background:#000d;z-index:80;display:none;overflow:auto;padding:16px}
+#admin.on{display:block}
+.ap{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 90px;position:relative}
+.ap h2{margin:0 0 4px;color:var(--accent)}
+.ap h3{margin:26px 0 8px;font-size:15px;color:#ccc;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ap label{display:block;font-size:13px;color:#999;margin:10px 0 4px}
+.ap input[type=text],.ap input[type=password],.ap textarea,.ap input[type=number]{width:100%;background:#050508;border:1px solid var(--line);color:#fff;border-radius:8px;padding:10px;font:inherit}
+.ap textarea{min-height:80px;resize:vertical}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.sec{background:#1b1b24}
+.btn.red{background:#a8283b}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.item{display:flex;gap:10px;align-items:center;background:#08080c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px}
+.item .main{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.item img,.item video{width:54px;height:40px;object-fit:cover;border-radius:4px}
+.item .ico{width:54px;text-align:center;font-size:22px}
+.item small{color:#e0a040}
+.item button{background:#1b1b24;border:none;color:#fff;border-radius:6px;padding:5px 9px}
+#pubbar{position:sticky;bottom:-70px;margin-top:20px;background:#0d0d12;border:1px solid var(--accent);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#status{font-size:13px;color:#bbb;flex:1;min-width:140px}
+.hint{font-size:12px;color:#777;margin-top:4px;line-height:1.5}
+.x{position:absolute;right:14px;top:12px;background:#1b1b24;border:none;color:#fff;border-radius:8px;padding:6px 12px}
+/* message en direct */
+#live{position:fixed;left:50%;top:18%;transform:translate(-50%,-20px);max-width:88vw;background:#000e;border:3px solid var(--accent);border-radius:8px;padding:18px 24px;font-family:"Courier New",monospace;font-size:clamp(18px,3.4vw,28px);z-index:55;opacity:0;pointer-events:none;transition:.4s;text-align:center;box-shadow:0 0 40px var(--accent);white-space:pre-wrap}
+#live.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div id="intro"><div class="t" id="introT">Touche pour entrer</div></div>
+
+<main id="site">
+  <h1 id="title"></h1>
+  <div id="dialog"><div class="txt" id="dtxt"></div><span class="arrow">▼</span><span class="cnt" id="dcnt"></span></div>
+  <div class="nav" id="dnav"><button id="prev">◀</button><button id="next">▶</button></div>
+  <div id="gallery"></div>
+</main>
+
+<div id="player">
+  <button id="pprev">⏮</button><button id="pp">▶</button><button id="pnext">⏭</button>
+  <span class="name" id="pname"></span>
+  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8">
+</div>
+<div id="lightbox"><img alt=""></div>
+<div id="live"></div>
+<div id="adminDot" title=""></div>
+<div id="admin"></div>
+<audio id="audio"></audio>
+
+<script>
+/* =========================================================
+   DONNÉES
+========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let content = { settings: { title: "Bienvenue", intro: "Touche pour entrer", accent: "#7c5cff", speed: 35 }, messages: [], media: [] };
+const blobs = {};                       // aperçu local des fichiers pas encore en ligne
+const src = p => blobs[p] || p;
+
+function normalize(c) {
+  c = c || {};
+  c.settings = Object.assign({ title: "Bienvenue", intro: "Touche pour entrer", accent: "#7c5cff", speed: 35 }, c.settings || {});
+  c.settings.dbUrl = c.settings.dbUrl || ''; c.settings.apiKey = c.settings.apiKey || '';
+  c.messages = Array.isArray(c.messages) ? c.messages : [];
+  c.media = Array.isArray(c.media) ? c.media : [];
+  return c;
+}
+async function loadContent() {
+  try {
+    const r = await fetch('content.json?' + Date.now());
+    if (r.ok) content = normalize(await r.json());
+  } catch (e) { content = normalize(content); }
+}
+
+/* =========================================================
+   AFFICHAGE PUBLIC
+========================================================= */
+let msgIdx = 0, typing = false, typeTimer = null, entered = false;
+const audio = $('#audio');
+let playlist = [], trackIdx = 0;
+
+function applySettings() {
+  const s = content.settings;
+  document.documentElement.style.setProperty('--accent', s.accent);
+  $('#title').textContent = s.title;
+  document.title = s.title;
+  $('#introT').textContent = s.intro;
+}
+function renderPublic() {
+  applySettings();
+  // galerie
+  const g = $('#gallery'); g.innerHTML = '';
+  content.media.filter(m => m.type === 'image' || m.type === 'video').forEach(m => {
+    let el;
+    if (m.type === 'image') { el = document.createElement('img'); el.src = src(m.path); el.loading = 'lazy'; el.alt = m.name; el.onclick = () => { $('#lightbox img').src = el.src; $('#lightbox').classList.add('on'); }; }
+    else { el = document.createElement('video'); el.src = src(m.path); el.controls = true; el.preload = 'metadata'; el.playsInline = true; }
+    g.appendChild(el);
+  });
+  // musique
+  playlist = content.media.filter(m => m.type === 'audio');
+  $('#player').classList.toggle('on', playlist.length > 0 && entered);
+  if (playlist.length && !audio.src) loadTrack(0, false);
+  // messages
+  if (entered) showMsg(Math.min(msgIdx, Math.max(content.messages.length - 1, 0)));
+}
+function showMsg(i) {
+  const list = content.messages, box = $('#dialog'), nav = $('#dnav');
+  clearInterval(typeTimer); typing = false;
+  if (!list.length) { box.style.display = 'none'; nav.style.display = 'none'; return; }
+  box.style.display = ''; nav.style.display = list.length > 1 ? '' : 'none';
+  msgIdx = (i + list.length) % list.length;
+  const chars = Array.from(list[msgIdx].text); let k = 0;
+  $('#dtxt').textContent = ''; typing = true;
+  $('#dcnt').textContent = (msgIdx + 1) + '/' + list.length;
+  typeTimer = setInterval(() => {
+    k++; $('#dtxt').textContent = chars.slice(0, k).join('');
+    if (k >= chars.length) { clearInterval(typeTimer); typing = false; }
+  }, content.settings.speed || 35);
+}
+function finishTyping() {
+  clearInterval(typeTimer); typing = false;
+  $('#dtxt').textContent = content.messages[msgIdx].text;
+}
+$('#dialog').onclick = () => { if (!content.messages.length) return; if (typing) finishTyping(); else showMsg(msgIdx + 1); };
+$('#prev').onclick = () => showMsg(msgIdx - 1);
+$('#next').onclick = () => showMsg(msgIdx + 1);
+$('#lightbox').onclick = () => $('#lightbox').classList.remove('on');
+
+/* musique */
+function loadTrack(i, play = true) {
+  if (!playlist.length) return;
+  trackIdx = (i + playlist.length) % playlist.length;
+  audio.src = src(playlist[trackIdx].path);
+  $('#pname').textContent = '♪ ' + playlist[trackIdx].name;
+  if (play) audio.play().catch(() => {});
+}
+audio.onended = () => loadTrack(trackIdx + 1);
+audio.onplay = () => $('#pp').textContent = '⏸';
+audio.onpause = () => $('#pp').textContent = '▶';
+$('#pp').onclick = () => audio.paused ? audio.play() : audio.pause();
+$('#pprev').onclick = () => loadTrack(trackIdx - 1);
+$('#pnext').onclick = () => loadTrack(trackIdx + 1);
+$('#vol').oninput = e => audio.volume = e.target.value;
+audio.volume = .8;
+
+/* entrée */
+function enter() {
+  if (entered) return; entered = true;
+  $('#intro').classList.add('hide');
+  $('#site').classList.add('show');
+  renderPublic();
+  if (playlist.length) loadTrack(0, true);
+}
+$('#intro').onclick = enter;
+
+/* =========================================================
+   ADMIN  (la sécurité = le jeton GitHub : sans lui, impossible de publier)
+========================================================= */
+let cfg = JSON.parse(localStorage.getItem('adm_cfg') || 'null') || guessRepo();
+let draft = null, contentSha = null;
+let pendingUploads = [], pendingDeletes = [];
+
+function guessRepo() {
+  let repo = '';
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) {
+    const owner = h.split('.')[0];
+    const first = location.pathname.split('/')[1];
+    repo = owner + '/' + (first || h);
+  }
+  return { token: '', repo, branch: '' , remember: false };
+}
+async function gh(method, path, body) {
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${path}` + (method === 'GET' ? `?ref=${encodeURIComponent(cfg.branch)}` : '');
+  const r = await fetch(url, {
+    method,
+    headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify({ ...body, branch: cfg.branch }) : undefined
+  });
+  if (r.status === 404 && method === 'GET') return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || ('Erreur ' + r.status));
+  return j;
+}
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+const unb64utf8 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+const fileB64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
+
+function openAdmin() {
+  $('#admin').classList.add('on');
+  if (!draft) renderLogin(); else renderAdmin();
+}
+function closeAdmin() { $('#admin').classList.remove('on'); location.hash = ''; }
+$('#adminDot').onclick = openAdmin;
+if (location.hash === '#admin') window.addEventListener('load', openAdmin);
+window.addEventListener('hashchange', () => { if (location.hash === '#admin') openAdmin(); });
+
+function renderLogin(err) {
+  $('#admin').innerHTML = `
+  <div class="ap"><button class="x" onclick="closeAdmin()">Fermer</button>
+    <h2>🔐 Connexion admin</h2>
+    <div class="hint">Seul toi peux publier : il faut ton jeton GitHub (voir le README, 2 minutes).</div>
+    <label>Dépôt GitHub (ex: monpseudo/mon-site)</label>
+    <input type="text" id="lr" value="${esc(cfg.repo)}" placeholder="pseudo/nom-du-depot">
+    <label>Jeton GitHub (Personal Access Token)</label>
+    <input type="password" id="lt" value="${esc(cfg.token)}" placeholder="github_pat_...">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lm" ${cfg.remember ? 'checked' : ''}> Me connecter automatiquement sur cet appareil</label>
+    ${err ? `<div style="color:#ff6b7d;margin-top:10px">${esc(err)}</div>` : ''}
+    <div class="row"><button class="btn" id="lgo">Se connecter</button></div>
+  </div>`;
+  $('#lgo').onclick = login;
+}
+async function login() {
+  cfg.repo = $('#lr').value.trim(); cfg.token = $('#lt').value.trim(); cfg.remember = $('#lm').checked;
+  if (!cfg.repo || !cfg.token) return renderLogin('Remplis le dépôt et le jeton.');
+  $('#lgo').disabled = true; $('#lgo').textContent = 'Connexion…';
+  try {
+    const r = await fetch('https://api.github.com/repos/' + cfg.repo, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.message || 'Dépôt introuvable');
+    if (!j.permissions || !j.permissions.push) throw new Error("Ce jeton n'a pas le droit d'écrire dans ce dépôt (permission « Contents : Read and write »).");
+    cfg.branch = j.default_branch;
+    const f = await gh('GET', 'content.json');
+    if (f) { contentSha = f.sha; draft = normalize(JSON.parse(unb64utf8(f.content))); }
+    else { contentSha = null; draft = normalize(JSON.parse(JSON.stringify(content))); }
+    if (cfg.remember) localStorage.setItem('adm_cfg', JSON.stringify(cfg)); else localStorage.removeItem('adm_cfg');
+    pendingUploads = []; pendingDeletes = [];
+    renderAdmin();
+  } catch (e) { renderLogin(e.message); }
+}
+function logout() { localStorage.removeItem('adm_cfg'); cfg.token = ''; draft = null; renderLogin(); }
+
+function renderAdmin() {
+  const s = draft.settings;
+  const mediaRow = (m, i) => {
+    const isNew = pendingUploads.some(u => u.path === m.path);
+    const thumb = m.type === 'image' ? `<img src="${esc(src(m.path))}">` : m.type === 'video' ? `<video src="${esc(src(m.path))}" muted></video>` : `<div class="ico">🎵</div>`;
+    const bc = (m.type === 'audio' && !isNew) ? `<button onclick="bcSound(${i})" title="Jouer chez tous les connectés">📢</button>` : '';
+    return `<div class="item">${thumb}<div class="main">${esc(m.name)} ${isNew ? '<small>(à publier)</small>' : ''}</div>${bc}<button onclick="delMedia(${i})">🗑</button></div>`;
+  };
+  $('#admin').innerHTML = `
+  <div class="ap"><button class="x" onclick="closeAdmin()">Fermer</button>
+    <h2>⚙️ Panneau admin</h2>
+    <div class="hint">Connecté à <b>${esc(cfg.repo)}</b> · <a href="#" style="color:#999" onclick="logout();return false">se déconnecter</a></div>
+
+    <h3>Messages (style dialogue de jeu)</h3>
+    <textarea id="nm" placeholder="Écris ton message ici…"></textarea>
+    <div class="row"><button class="btn" onclick="addMsg()">Ajouter le message</button></div>
+    <div id="mlist">${draft.messages.map((m, i) => `
+      <div class="item"><div class="main">${esc(m.text.replace(/\n/g, ' '))}</div>
+      <button onclick="mvMsg(${i},-1)">↑</button><button onclick="mvMsg(${i},1)">↓</button>
+      <button onclick="editMsg(${i})">✏️</button><button onclick="delMsg(${i})">🗑</button></div>`).join('')}</div>
+
+    <h3>Musique</h3>
+    <div class="row"><input type="file" id="fa" accept="audio/*" multiple style="display:none"><button class="btn sec" onclick="$('#fa').click()">＋ Ajouter une musique</button></div>
+    ${draft.media.map((m, i) => m.type === 'audio' ? mediaRow(m, i) : '').join('')}
+
+    <h3>Images</h3>
+    <div class="row"><input type="file" id="fi" accept="image/*" multiple style="display:none"><button class="btn sec" onclick="$('#fi').click()">＋ Ajouter des images</button></div>
+    ${draft.media.map((m, i) => m.type === 'image' ? mediaRow(m, i) : '').join('')}
+
+    <h3>Vidéos</h3>
+    <div class="row"><input type="file" id="fv" accept="video/*" multiple style="display:none"><button class="btn sec" onclick="$('#fv').click()">＋ Ajouter des vidéos</button></div>
+    <div class="hint">Garde les fichiers sous ~50 Mo (limite GitHub : 100 Mo par fichier).</div>
+    ${draft.media.map((m, i) => m.type === 'video' ? mediaRow(m, i) : '').join('')}
+
+    <h3>📢 Direct (tous les connectés)</h3>
+    <div class="hint">Clique 📢 à côté d'une musique (déjà publiée) pour la jouer chez tous les visiteurs présents en ce moment. Configure d'abord Firebase dans Réglages (voir README).</div>
+    <label>Message instantané</label>
+    <textarea id="lm2" placeholder="Ce message apparaît tout de suite chez tout le monde…"></textarea>
+    <div class="row"><button class="btn" onclick="bcMsg()">Envoyer à tous</button><button class="btn red" onclick="broadcast({type:'stop'})">⏹ Arrêter le son</button></div>
+    <div id="livest" class="hint"></div>
+
+    <h3>Réglages</h3>
+    <label>Titre du site</label><input type="text" id="st" value="${esc(s.title)}">
+    <label>Texte de l'écran noir d'entrée</label><input type="text" id="si" value="${esc(s.intro)}">
+    <label>Couleur principale</label><input type="color" id="sc" value="${esc(s.accent)}" style="width:60px;height:36px;border:none;background:none">
+    <label>Vitesse d'écriture des messages (ms par lettre, petit = rapide)</label><input type="number" id="ss" value="${+s.speed}" min="5" max="150">
+
+    <h3>Firebase (temps réel)</h3>
+    <label>URL de la base Realtime Database</label><input type="text" id="sd" value="${esc(s.dbUrl || '')}" placeholder="https://xxxx-default-rtdb.firebaseio.com">
+    <label>Clé API Web</label><input type="text" id="sk" value="${esc(s.apiKey || '')}" placeholder="AIza...">
+    <label>Ton email admin Firebase (non publié)</label><input type="text" id="fe" value="${esc(fbCreds.email)}">
+    <label>Ton mot de passe admin Firebase (non publié, non enregistré)</label><input type="password" id="fp" value="${esc(fbCreds.pass)}">
+    <div class="hint">L'URL et la clé API sont publiques par nature, ce n'est pas un problème : seul ton email/mot de passe permet d'envoyer.</div>
+
+    <div id="pubbar"><div id="status">${pendingUploads.length + pendingDeletes.length ? 'Modifications non publiées' : 'Rien à publier'}</div>
+      <button class="btn sec" onclick="previewDraft()">👁 Aperçu</button>
+      <button class="btn" id="pub" onclick="publish()">🚀 Publier</button></div>
+    <div class="hint">Après « Publier », GitHub Pages met ~1 minute à mettre le site à jour pour tout le monde.</div>
+  </div>`;
+  $('#fa').onchange = e => addFiles(e.target.files, 'audio');
+  $('#fi').onchange = e => addFiles(e.target.files, 'image');
+  $('#fv').onchange = e => addFiles(e.target.files, 'video');
+  ['st', 'si', 'sc', 'ss', 'sd', 'sk', 'fe', 'fp'].forEach(id => $('#' + id).addEventListener('input', readSettings));
+}
+function readSettings() {
+  draft.settings.title = $('#st').value; draft.settings.intro = $('#si').value;
+  draft.settings.accent = $('#sc').value; draft.settings.speed = +$('#ss').value || 35;
+  draft.settings.dbUrl = $('#sd').value.trim(); draft.settings.apiKey = $('#sk').value.trim();
+  fbCreds.email = $('#fe').value.trim(); fbCreds.pass = $('#fp').value;
+  $('#status').textContent = 'Modifications non publiées';
+}
+function addMsg() { const t = $('#nm').value.trim(); if (!t) return; readSettings(); draft.messages.push({ id: Date.now(), text: t }); renderAdmin(); }
+function delMsg(i) { readSettings(); draft.messages.splice(i, 1); renderAdmin(); }
+function mvMsg(i, d) { readSettings(); const j = i + d; if (j < 0 || j >= draft.messages.length) return; [draft.messages[i], draft.messages[j]] = [draft.messages[j], draft.messages[i]]; renderAdmin(); }
+function editMsg(i) { const t = prompt('Modifier le message :', draft.messages[i].text); if (t !== null && t.trim()) { readSettings(); draft.messages[i].text = t.trim(); renderAdmin(); } }
+function addFiles(files, type) {
+  readSettings();
+  [...files].forEach(f => {
+    const safe = f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `media/${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${safe}`;
+    blobs[path] = URL.createObjectURL(f);
+    pendingUploads.push({ path, file: f });
+    draft.media.push({ id: path, type, name: f.name.replace(/\.[^.]+$/, ''), path });
+  });
+  renderAdmin();
+}
+function delMedia(i) {
+  readSettings();
+  const m = draft.media[i];
+  const u = pendingUploads.findIndex(x => x.path === m.path);
+  if (u >= 0) pendingUploads.splice(u, 1); else pendingDeletes.push(m.path);
+  draft.media.splice(i, 1); renderAdmin();
+}
+function previewDraft() {
+  readSettings();
+  content = normalize(JSON.parse(JSON.stringify(draft)));
+  $('#admin').classList.remove('on');
+  if (!entered) { $('#intro').classList.add('hide'); $('#site').classList.add('show'); entered = true; }
+  renderPublic();
+  $('#status') && 0;
+}
+
+async function publish() {
+  readSettings();
+  const st = $('#status'), btn = $('#pub'); btn.disabled = true;
+  try {
+    let n = 0, total = pendingUploads.length + pendingDeletes.length + 1;
+    for (const u of pendingUploads) {
+      st.textContent = `Envoi ${++n}/${total} : ${u.file.name}…`;
+      await gh('PUT', u.path, { message: 'Ajout média ' + u.file.name, content: await fileB64(u.file) });
+    }
+    for (const p of pendingDeletes) {
+      st.textContent = `Suppression ${++n}/${total}…`;
+      const f = await gh('GET', p);
+      if (f) await gh('DELETE', p, { message: 'Suppression média', sha: f.sha });
+    }
+    st.textContent = 'Enregistrement du contenu…';
+    const body = { message: 'Mise à jour du contenu', content: b64utf8(JSON.stringify(draft, null, 2)) };
+    const cur = await gh('GET', 'content.json');
+    if (cur) body.sha = cur.sha;
+    const res = await gh('PUT', 'content.json', body);
+    contentSha = res.content.sha;
+    pendingUploads = []; pendingDeletes = [];
+    content = normalize(JSON.parse(JSON.stringify(draft)));
+    startLive();
+    st.textContent = '✅ Publié ! Visible pour tout le monde dans ~1 minute.';
+    btn.disabled = false;
+  } catch (e) { st.textContent = '❌ ' + e.message; btn.disabled = false; }
+}
+
+/* =========================================================
+   DÉMARRAGE
+========================================================= */
+/* ===== TEMPS RÉEL : Firebase Realtime Database via REST/SSE (sans SDK) ===== */
+let es = null, esUrl = '', lastLiveId = null, firstLive = true, liveAudio = null, liveTimer = null;
+function startLive() {
+  const url = (content.settings.dbUrl || '').trim().replace(/\/$/, '');
+  if (url === esUrl) return;
+  if (es) { es.close(); es = null; }
+  esUrl = url; firstLive = true;
+  if (!url) return;
+  try {
+    es = new EventSource(url + '/broadcast.json');
+    es.addEventListener('put', e => {
+      let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      if (!m || m.path !== '/') return;
+      const d = m.data;
+      if (firstLive) { firstLive = false; lastLiveId = d && d.id; return; }   // on ignore l'ancien ordre
+      if (!d || d.id === lastLiveId) return;
+      lastLiveId = d.id; onLive(d);
+    });
+  } catch (e) {}
+}
+function onLive(d) {
+  if (d.type === 'stop') { if (liveAudio) liveAudio.pause(); return; }
+  if (d.type === 'sound' && /^media\//.test(d.path || '')) {
+    if (liveAudio) liveAudio.pause();
+    liveAudio = new Audio(d.path); liveAudio.volume = 1; liveAudio.play().catch(() => {});
+    if (d.name) flash('🔊 ' + d.name);
+  }
+  if (d.type === 'message' && d.text) flash(String(d.text));
+}
+function flash(t) {
+  const el = $('#live'); el.textContent = t; el.classList.add('on');
+  clearTimeout(liveTimer); liveTimer = setTimeout(() => el.classList.remove('on'), 6000);
+}
+/* côté admin */
+let fbToken = null, fbExp = 0, fbCreds = { email: '', pass: '' };
+async function fbSignIn() {
+  if (fbToken && Date.now() < fbExp) return fbToken;
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(draft.settings.apiKey), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: fbCreds.email, password: fbCreds.pass, returnSecureToken: true })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'Connexion Firebase refusée');
+  fbToken = j.idToken; fbExp = Date.now() + 50 * 60000; return fbToken;
+}
+async function broadcast(obj) {
+  const st = $('#livest');
+  try {
+    readSettings();
+    const db = (draft.settings.dbUrl || '').replace(/\/$/, '');
+    if (!db || !draft.settings.apiKey) throw new Error("Remplis l'URL de la base et la clé API (section Firebase).");
+    if (!fbCreds.email || !fbCreds.pass) throw new Error('Remplis ton email et mot de passe Firebase.');
+    st.textContent = 'Envoi…';
+    const tok = await fbSignIn();
+    const r = await fetch(db + '/broadcast.json?auth=' + encodeURIComponent(tok), {
+      method: 'PUT',
+      body: JSON.stringify({ ...obj, id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), t: Date.now() })
+    });
+    if (!r.ok) throw new Error('Envoi refusé (' + r.status + ') : vérifie les règles Firebase.');
+    st.textContent = '✅ Envoyé à tous les connectés';
+  } catch (e) { fbToken = null; st.textContent = '❌ ' + e.message; }
+}
+function bcSound(i) { const m = draft.media[i]; broadcast({ type: 'sound', path: m.path, name: m.name }); }
+function bcMsg() { const t = $('#lm2').value.trim(); if (t) broadcast({ type: 'message', text: t }); }
+
+loadContent().then(() => { startLive(); applySettings(); playlist = content.media.filter(m => m.type === 'audio'); if (playlist.length) loadTrack(0, false); });
+</script>
+</body>
+</html>
